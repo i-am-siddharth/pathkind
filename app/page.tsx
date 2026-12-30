@@ -38,7 +38,11 @@ function GoogleSignIn({ onName }: { onName: (n: string) => void }) {
     document.head.appendChild(el);
     return () => { el.onload = null; };
   }, [id]);
-  return id ? <div ref={ref} className="flex justify-center" /> : <p className="text-sm">Google sign-in isn’t set up yet. You can still use everything as a guest.</p>;
+  if (id) return <div ref={ref} className="flex justify-center" />;
+  return <form className="space-y-2" onSubmit={ev => { ev.preventDefault(); const n = String(new FormData(ev.currentTarget).get("n")).trim(); if (n) onName(n); }}>
+    <input name="n" required aria-label="Your name" placeholder="Your name" className="field" />
+    <button className="btn w-full">Sign in</button>
+  </form>;
 }
 
 export default function Page() {
