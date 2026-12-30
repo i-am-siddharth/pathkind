@@ -17,3 +17,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;bac
 select.field{-webkit-appearance:menulist-button;min-height:2.75rem}
 .ticket{-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
 nav.glass{background:#123c36;color:#fbf4e6;border-radius:99px}
+.fly{position:fixed;top:28%;left:0;z-index:50;pointer-events:none;color:#f28c28;filter:drop-shadow(0 8px 8px #0005);animation:fly 3.2s ease-in-out both}
+.fly svg{transform:rotate(45deg)}
+.fly::before{content:"";position:absolute;right:100%;top:50%;width:45vw;border-top:3px dashed #fff;opacity:.9}
+@keyframes fly{0%{transform:translate(-80px,60px) rotate(-8deg)}50%{transform:translate(45vw,-30px) rotate(-4deg)}99%{visibility:visible}100%{transform:translate(160vw,-140px) rotate(-12deg);visibility:hidden}}
+main>section,main>form{animation:rise .6s ease-out backwards}
+main>section+section{animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.bubble{animation:bob 3.5s ease-in-out infinite}.b1{animation-delay:-1.7s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.trail{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.cta:hover span{transform:rotate(45deg)}.cta span{transition:transform .25s}
+@media(prefers-reduced-motion:reduce){.fly{display:none}main>section,main>form,.bubble,.trail{animation:none}}

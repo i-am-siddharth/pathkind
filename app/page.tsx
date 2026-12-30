@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, MotionValue, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUp, Home, Map as MapIcon, Moon, Route, Sun, Trash2, Wallet, ListChecks, Settings } from "lucide-react";
+import { ArrowDown, ArrowUp, Home, Map as MapIcon, Moon, Route, Sun, Trash2, Wallet, ListChecks, Settings, Plane } from "lucide-react";
 import RouteMap from "@/components/Map";
 import { demo, DEMO_NAMES, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
 
@@ -60,6 +60,12 @@ export default function Page() {
   const x = useMotionValue(Infinity);
   const [user, setUser] = useStored("pathkind.user", "");
   const [peek, setPeek] = useState(false);
+  const [install, setInstall] = useState<any>(null);
+  useEffect(() => {
+    const save = (e: Event) => { e.preventDefault(); setInstall(e); };
+    window.addEventListener("beforeinstallprompt", save);
+    return () => window.removeEventListener("beforeinstallprompt", save);
+  }, []);
   const [place, setPlace] = useState("Rishikesh");
   const showTrip = () => { setPeek(true); setDay(1); setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth" }), 100); };
   const [dates, setDates] = useState(["", ""]);
@@ -105,6 +111,7 @@ export default function Page() {
   }
 
   return <main className={`mx-auto max-w-md space-y-4 px-4 pb-32 pt-[max(1rem,env(safe-area-inset-top))]`}>
+    <div aria-hidden className="fly"><Plane size={56} fill="currentColor" /></div>
     <header className="flex items-center justify-between gap-4 py-2">
       <h1 className="text-2xl font-bold">PathKind</h1>
       <button aria-label="Toggle dark mode" className="icon" onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />}</button>
@@ -114,7 +121,7 @@ export default function Page() {
     {tab === "home" && <>
       <section className="hero relative flex min-h-[78vh] flex-col justify-end overflow-hidden rounded-3xl p-5 text-white">
         <span className="bubble b0">Plan together</span><span className="bubble b1">Split fairly</span>
-        <svg aria-hidden viewBox="0 0 300 80" className="w-full"><path d="M10 65 C80 5 140 90 200 40 S270 20 290 15" fill="none" stroke="white" strokeWidth="3" strokeDasharray="7 7" /><circle cx="10" cy="65" r="7" fill="#c6e52f" /><circle cx="290" cy="15" r="7" fill="#c6e52f" /></svg>
+        <svg aria-hidden viewBox="0 0 300 80" className="w-full"><path className="trail" d="M10 65 C80 5 140 90 200 40 S270 20 290 15" fill="none" stroke="white" strokeWidth="3" strokeDasharray="7 7" /><circle cx="10" cy="65" r="7" fill="#c6e52f" /><circle cx="290" cy="15" r="7" fill="#c6e52f" /></svg>
         <h2 className="text-5xl font-semibold leading-[1.05] tracking-tight"><em className="serif font-normal">Wander</em> with friends, settle up <em className="serif font-normal">without fuss</em></h2>
         <p className="my-3 text-white/90">Plan the days, map the stops and split the bill.</p>
         <button className="cta self-start" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}><span>↗</span>Plan a trip</button>
@@ -188,6 +195,13 @@ export default function Page() {
         <button className="btn w-full" disabled={!trip} onClick={() => { if (confirm("Delete the saved trip and expenses?")) { setTrip(null); setPeek(false); } }}>Delete saved trip</button>
       </section>
     </>}
+
+    {(tab === "home" || tab === "settings") && <section className="glass space-y-2">
+      <h2 className="text-lg font-semibold">Get the app</h2>
+      {install && <button className="btn w-full" onClick={() => { install.prompt(); setInstall(null); }}>Install on this device</button>}
+      <p className="text-sm"><b>Android:</b> open this site in Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”.</p>
+      <p className="text-sm"><b>iPhone:</b> open this site in Safari, tap Share, then “Add to Home Screen”.</p>
+    </section>}
 
     <AnimatePresence>{sheet && trip && <motion.div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.form onSubmit={addExpense} initial={{ y: 300 }} animate={{ y: 0 }} exit={{ y: 300 }} transition={spring} className="glass max-h-[90vh] w-full max-w-md space-y-2 overflow-y-auto !bg-white/95 dark:!bg-slate-900/95">
