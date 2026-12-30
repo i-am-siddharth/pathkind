@@ -1,32 +1,35 @@
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap");
 @tailwind base; @tailwind components; @tailwind utilities;
-body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:linear-gradient(#e6ebee,#cfdae2) fixed;color:#10262a;min-height:100vh}
-.dark body{background:#08171a;color:#eef6f3}
+:root{color-scheme:light}
+.dark{color-scheme:dark}
+body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -120px,#d7e8ec,transparent),linear-gradient(#e6ebee,#cfdae2) fixed;color:#10262a;min-height:100vh}
+.dark body{background:radial-gradient(820px 460px at 50% -140px,rgba(25,95,92,.32),transparent),#071518;color:#eef6f3}
 @layer components{
-.glass{@apply rounded-3xl border border-white/60 bg-white/70 p-4 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-white/10}
-.field{@apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-base dark:border-white/15 dark:bg-slate-900}
-.btn{@apply rounded-full bg-[#10262a] px-4 py-2 font-semibold text-white active:scale-95 disabled:opacity-50 dark:bg-[#f28c28] dark:text-black}
-.icon{@apply rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/10}}
+.glass{@apply rounded-3xl border border-white/70 bg-white/75 p-5 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/35}
+.glass-subtle{@apply rounded-3xl border border-black/[0.06] bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0d2226]/75 dark:shadow-black/25}
+.field{@apply w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#10262a]/40 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.12] dark:bg-[#09191d] dark:placeholder:text-white/35 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
+.field-modern{@apply w-full rounded-2xl border border-black/10 bg-white/95 px-3.5 py-2.5 text-base text-[#10262a] outline-none transition focus:border-[#10262a]/45 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.12] dark:bg-[#091a1e]/95 dark:text-[#eef6f3] dark:placeholder:text-white/35 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
+.btn{@apply rounded-full bg-[#10262a] px-4 py-2.5 font-semibold text-white transition active:scale-[0.97] disabled:opacity-45 dark:bg-[#f28c28] dark:text-[#1d1205]}
+.btn-soft{@apply rounded-full border border-black/10 bg-black/[0.05] px-4 py-2 text-sm font-semibold text-[#10262a] transition hover:bg-black/[0.09] active:scale-[0.97] disabled:opacity-45 dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#eef6f3] dark:hover:bg-white/[0.14]}
+.btn-danger-soft{@apply rounded-full border border-red-500/25 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-500/15 active:scale-[0.97] disabled:opacity-40 dark:border-red-400/25 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25}
+.icon{@apply rounded-full p-2 transition hover:bg-black/5 dark:hover:bg-white/10}}
 .pin{background:#e8590c;color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:700}
 .serif{font-family:"Instrument Serif",Georgia,serif}
-.hero{background:linear-gradient(transparent 30%,rgba(8,30,25,.75)),url(/hero.jpg) center/cover,radial-gradient(60% 14% at 70% 30%,#fff3c4 40%,transparent),radial-gradient(45% 10% at 35% 36%,#ffe9b0 40%,transparent),linear-gradient(175deg,#0c3b42,#2f8c8a 38%,#8a9a3c 62%,#c9742b)}
-.bubble{position:absolute;background:#fff;color:#10262a;border-radius:.9rem .9rem .2rem .9rem;padding:.45rem .9rem;font-weight:600;font-size:.85rem;box-shadow:0 10px 24px #0004}
-.b0{top:2rem;left:1.25rem}.b1{top:7rem;right:1.25rem}
-.cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#1d1205;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700}
-.cta span{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff}
-select.field{-webkit-appearance:menulist-button;min-height:2.75rem}
+.hero{background:linear-gradient(transparent 28%,rgba(6,24,22,.82)),url(/hero.jpg) center/cover,radial-gradient(60% 14% at 70% 30%,#fff3c4 40%,transparent),radial-gradient(45% 10% at 35% 36%,#ffe9b0 40%,transparent),linear-gradient(175deg,#0c3b42,#2f8c8a 38%,#8a9a3c 62%,#c9742b)}
+.bubble{position:absolute;background:#fff;color:#10262a;border-radius:.95rem .95rem .2rem .95rem;padding:.45rem .9rem;font-weight:600;font-size:.82rem;box-shadow:0 10px 24px #0004}
+.b0{top:1.75rem;left:1.25rem}.b1{top:6.5rem;right:1.25rem}
+.cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#1d1205;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700;box-shadow:0 10px 24px rgba(242,140,40,.28);transition:transform .2s,box-shadow .2s}
+.cta:active{transform:scale(.97)}
+.cta span{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:50%;background:#fff;transition:transform .25s}
+.cta:hover span{transform:rotate(45deg)}
 .ticket{-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-nav.glass{background:#123c36;color:#fbf4e6;border-radius:99px}
-.fly{position:fixed;top:28%;left:0;z-index:50;pointer-events:none;color:#f28c28;filter:drop-shadow(0 8px 8px #0005);animation:fly 3.2s ease-in-out both}
-.fly svg{transform:rotate(45deg)}
-.fly::before{content:"";position:absolute;right:100%;top:50%;width:45vw;border-top:3px dashed #fff;opacity:.9}
-@keyframes fly{0%{transform:translate(-80px,60px) rotate(-8deg)}50%{transform:translate(45vw,-30px) rotate(-4deg)}99%{visibility:visible}100%{transform:translate(160vw,-140px) rotate(-12deg);visibility:hidden}}
-main>section,main>form{animation:rise .6s ease-out backwards}
-main>section+section{animation-delay:.12s}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+nav.glass{background:rgba(16,52,48,.92);color:#fbf4e6;border-radius:99px;border-color:rgba(255,255,255,.14)}
+main>section,main>form{animation:rise .55s cubic-bezier(.22,1,.36,1) backwards}
+main>section+section,main>section+form{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
 .bubble{animation:bob 3.5s ease-in-out infinite}.b1{animation-delay:-1.7s}
-@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
 .trail{animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-14}}
-.cta:hover span{transform:rotate(45deg)}.cta span{transition:transform .25s}
-@media(prefers-reduced-motion:reduce){.fly{display:none}main>section,main>form,.bubble,.trail{animation:none}}
+::selection{background:rgba(242,140,40,.3)}
+@media(prefers-reduced-motion:reduce){main>section,main>form,.bubble,.trail{animation:none}}
