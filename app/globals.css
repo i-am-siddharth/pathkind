@@ -15,3 +15,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;bac
 .cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#1d1205;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700}
 .cta span{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff}
 select.field{-webkit-appearance:menulist-button;min-height:2.75rem}
+.ticket{-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.pass{display:grid;width:100%;grid-template-columns:auto 1fr auto;align-items:center;gap:.75rem;padding:1.1rem 1.5rem;border-radius:1.4rem;background:#fbf4e6;color:#123c36;text-align:left}
+.pass b{display:block;font:italic 1.7rem "Instrument Serif",Georgia,serif}
+.pass small{opacity:.7}.pass i{font-style:normal;text-align:center;color:#d9721a;white-space:nowrap;overflow:hidden}
+.pass strong{grid-column:1/-1;border-top:2px dashed #123c3655;padding-top:.7rem;text-align:center}
+.hero{border-radius:12rem 12rem 2rem 2rem;border:5px solid #fbf4e6}
+.hero .b0{top:6rem}.hero .b1{top:10.5rem}
+nav.glass{background:#123c36;color:#fbf4e6;border-radius:99px}

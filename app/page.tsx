@@ -91,9 +91,13 @@ export default function Page() {
         <p className="my-3 text-white/90">Plan the days, map the stops and split the bill.</p>
         <div className="flex flex-wrap items-center gap-3">
           <button className="cta" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}><span>↗</span>Plan a trip</button>
-          <button className="rounded-full bg-white/20 px-5 py-3 font-semibold backdrop-blur-xl" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo()); setError(""); showTrip(); }}>Load demo trip</button>
+
         </div>
       </section>
+      <button className="ticket pass" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo()); setError(""); showTrip(); }}>
+        <span><b>Delhi</b><small>start</small></span><i aria-hidden>✈︎ - - - -</i><span><b>Rishikesh</b><small>2 days, 4 friends</small></span>
+        <strong>Load demo trip</strong>
+      </button>
       <form id="plan" onSubmit={create} className="glass grid scroll-mt-4 grid-cols-2 gap-3 text-sm">
         <h3 className="serif col-span-2 text-xl">Design your own trip</h3>
         <label className="col-span-2">Destination<input name="dest" required className="field" placeholder="Jaipur" /></label>
@@ -119,7 +123,7 @@ export default function Page() {
 
     {trip && (tab === "days" || (tab === "home" && peek)) && <>
       <LayoutGroup><ul className="space-y-2"><AnimatePresence initial={false}>{stops.map((s, i) =>
-        <motion.li layout key={s.id} exit={{ opacity: 0, scale: 0.9 }} transition={spring} className="glass flex items-center gap-2">
+        <motion.li layout key={s.id} exit={{ opacity: 0, scale: 0.9 }} transition={spring} className="glass ticket flex items-center gap-2 !px-6">
           <span className="pin h-7 w-7 shrink-0">{i + 1}</span>
           <div className="min-w-0 flex-1"><p className="font-medium">{s.name}</p><p className="text-xs opacity-70">{s.tag}</p></div>
           <button aria-label="Move up" className="icon" disabled={!i} onClick={() => move(i, -1)}><ArrowUp size={18} /></button>
@@ -142,7 +146,7 @@ export default function Page() {
       </section>
       <section className="glass"><h2 className="font-semibold">Who owes whom</h2>{bal.pays.length ? bal.pays.map(p => <p key={p.from + p.to} className="py-1">{p.from} pays {p.to} {money(p.amt)}</p>) : <p>Everyone is settled up.</p>}</section>
       <button className="btn w-full" disabled={!trip.members.length} onClick={() => { setWho(trip.members); setVals({}); setMode("equal"); setError(""); setSheet(true); }}>Add expense</button>
-      {trip.expenses.map(e => <div key={e.id} className="glass flex items-center justify-between"><div><p>{e.title}</p><p className="text-xs opacity-70">{e.cat}, paid by {e.payer}</p></div><span className="flex items-center">{money(e.amount)}<button aria-label="Delete expense" className="icon" onClick={() => up({ expenses: trip.expenses.filter(y => y.id !== e.id) })}><Trash2 size={16} /></button></span></div>)}
+      {trip.expenses.map(e => <div key={e.id} className="glass ticket flex items-center justify-between !px-6"><div><p>{e.title}</p><p className="text-xs opacity-70">{e.cat}, paid by {e.payer}</p></div><span className="flex items-center">{money(e.amount)}<button aria-label="Delete expense" className="icon" onClick={() => up({ expenses: trip.expenses.filter(y => y.id !== e.id) })}><Trash2 size={16} /></button></span></div>)}
     </>}
 
     {tab === "settings" && <>
