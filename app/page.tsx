@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, MotionValue, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUp, Home, Map as MapIcon, Moon, Route, Sun, Trash2, Wallet, ListChecks, Settings } from "lucide-react";
 import RouteMap from "@/components/Map";
-import { demo, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
+import { demo, DEMO_NAMES, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
 
 const spring = { type: "spring", stiffness: 350, damping: 30 } as const;
 const TABS = [["home", Home, "Plan"], ["days", ListChecks, "Itinerary"], ["map", MapIcon, "Map"], ["money", Wallet, "Expenses"], ["settings", Settings, "Settings"]] as const;
@@ -16,6 +16,29 @@ function DockItem({ x, Icon, label, active, onClick }: { x: MotionValue<number>;
     {active && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-black/10 dark:bg-white/15" />}
     <Icon size={22} />{label}
   </motion.button>;
+}
+
+function GoogleSignIn({ onName }: { onName: (n: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const id = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  useEffect(() => {
+    if (!id) return;
+    const show = () => {
+      const g = (window as any).google?.accounts.id;
+      if (!g || !ref.current) return;
+      g.initialize({ client_id: id, callback: (r: { credential: string }) => {
+        const b = atob(r.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
+        onName(JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)))).name);
+      } });
+      g.renderButton(ref.current, { theme: "outline", size: "large", shape: "pill", width: 280 });
+    };
+    if ((window as any).google) return show();
+    const el = document.createElement("script");
+    el.src = "https://accounts.google.com/gsi/client"; el.onload = show;
+    document.head.appendChild(el);
+    return () => { el.onload = null; };
+  }, [id]);
+  return id ? <div ref={ref} className="flex justify-center" /> : <p className="text-sm">Google sign-in isn’t set up yet. You can still use everything as a guest.</p>;
 }
 
 export default function Page() {
@@ -33,6 +56,7 @@ export default function Page() {
   const x = useMotionValue(Infinity);
   const [user, setUser] = useStored("pathkind.user", "");
   const [peek, setPeek] = useState(false);
+  const [place, setPlace] = useState("Rishikesh");
   const showTrip = () => { setPeek(true); setDay(1); setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth" }), 100); };
   const [dates, setDates] = useState(["", ""]);
   useEffect(() => { setDates([0, 1].map(n => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA"))); }, []);
@@ -84,20 +108,16 @@ export default function Page() {
     {error && !sheet && <p role="alert" className="glass text-red-600 dark:text-red-300">{error}</p>}
 
     {tab === "home" && <>
-      <section className="hero relative flex min-h-[78vh] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white">
-        {["Plan together", "Split fairly"].map((t, i) => <motion.span key={t} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: i * 0.15 }} className={`bubble b${i}`}>{t}</motion.span>)}
-        <svg aria-hidden viewBox="0 0 300 80" className="w-full"><path d="M10 65 C80 5 140 90 200 40 S270 20 290 15" fill="none" stroke="white" strokeWidth="3" strokeDasharray="7 7" /><circle cx="10" cy="65" r="7" fill="#c6e52f" /><circle cx="290" cy="15" r="7" fill="#c6e52f" /></svg>
-        <h2 className="text-5xl font-semibold leading-[1.05] tracking-tight"><em className="serif font-normal">Wander</em> with friends, settle up <em className="serif font-normal">without fuss</em></h2>
-        <p className="my-3 text-white/90">Plan the days, map the stops and split the bill.</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="cta" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}><span>↗</span>Plan a trip</button>
-
-        </div>
+      <section className="hero rounded-3xl p-5 pt-20 text-white">
+        <h2 className="text-4xl font-semibold leading-tight"><em className="serif font-normal">Wander</em> with friends</h2>
+        <p>Plan your trip and split the bill.</p>
       </section>
-      <button className="ticket pass" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo()); setError(""); showTrip(); }}>
-        <span><b>Delhi</b><small>start</small></span><i aria-hidden>✈︎ - - - -</i><span><b>Rishikesh</b><small>2 days, 4 friends</small></span>
-        <strong>Load demo trip</strong>
-      </button>
+      <section className="glass space-y-3">
+        <h3 className="text-lg font-semibold">Try a demo trip</h3>
+        <select aria-label="Demo destination" className="field" value={place} onChange={e => setPlace(e.target.value)}>{DEMO_NAMES.map(n => <option key={n}>{n}</option>)}</select>
+        <button className="cta w-full justify-center !py-3" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo(place)); setError(""); showTrip(); }}>{user ? "Show demo" : "Show demo without signing in"}</button>
+      </section>
+      {!user && <section className="glass space-y-2 text-center"><GoogleSignIn onName={setUser} /></section>}
       <form id="plan" onSubmit={create} className="glass grid scroll-mt-4 grid-cols-2 gap-3 text-sm">
         <h3 className="serif col-span-2 text-xl">Design your own trip</h3>
         <label className="col-span-2">Destination<input name="dest" required className="field" placeholder="Jaipur" /></label>
@@ -152,8 +172,8 @@ export default function Page() {
     {tab === "settings" && <>
       <section className="glass space-y-3">
         <h2 className="text-xl font-semibold">{user ? `Signed in as ${user}` : "Sign in"}</h2>
-        <p className="text-sm">This is a profile saved on this device only. It has no password and doesn’t sync.</p>
-        {user ? <button className="btn" onClick={() => setUser("")}>Sign out</button> : <form className="flex gap-2" onSubmit={ev => { ev.preventDefault(); setUser(String(new FormData(ev.currentTarget).get("n")).trim()); }}><input name="n" required aria-label="Your name" placeholder="Your name" className="field" /><button className="btn">Sign in</button></form>}
+        {user ? <button className="btn" onClick={() => setUser("")}>Sign out</button> : <GoogleSignIn onName={setUser} />}
+        <p className="text-sm">Trips are saved on this device only.</p>
       </section>
       <section className="glass space-y-3">
         <h2 className="text-xl font-semibold">Settings</h2>

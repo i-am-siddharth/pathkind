@@ -102,12 +102,20 @@ export async function generate(dest: string, days: number, mood: string, tags: s
   return stops;
 }
 
-export function demo(): Trip {
+const PLACES: Record<string, [string, string, number, number][]> = {
+  Goa: [["Fort Aguada", "Sightseeing", 15.492, 73.7737], ["Calangute market", "Shopping", 15.5439, 73.7553], ["Baga Beach", "Sightseeing", 15.5553, 73.7517], ["Anjuna flea market", "Shopping", 15.5733, 73.7407], ["Chapora Fort walk", "Trekking & Nature", 15.606, 73.7365], ["Fontainhas, Panaji", "Local Food", 15.4966, 73.8318]],
+  Jaipur: [["Hawa Mahal", "Sightseeing", 26.9239, 75.8267], ["City Palace", "Sightseeing", 26.9258, 75.8237], ["Johari Bazaar", "Shopping", 26.9196, 75.826], ["Amber Fort", "Sightseeing", 26.9855, 75.8513], ["Jal Mahal", "Sightseeing", 26.9535, 75.8462], ["Nahargarh Fort hike", "Trekking & Nature", 26.9373, 75.8155]],
+  Manali: [["Hadimba Temple", "Sightseeing", 32.2482, 77.1807], ["Mall Road", "Shopping", 32.2432, 77.1892], ["Old Manali cafés", "Local Food", 32.2547, 77.1754], ["Vashisht village", "Sightseeing", 32.2626, 77.1886], ["Jogini Falls trek", "Trekking & Nature", 32.2718, 77.1906], ["Solang Valley", "Trekking & Nature", 32.3166, 77.1565]] };
+export const DEMO_NAMES = ["Rishikesh", ...Object.keys(PLACES)];
+
+export function demo(place = "Rishikesh"): Trip {
   const members = ["Alex", "Riya", "Kabir", "Meera"];
   const s = (day: number, name: string, tag: string, lat: number, lon: number): Stop => ({ id: uid(), day, name, tag, lat, lon });
   const e = (title: string, cat: string, rs: number, payer: string): Expense => ({ id: uid(), title, cat, amount: rs * 100, payer, shares: split(rs * 100, members, "equal", {})! });
-  return { dest: "Rishikesh", start: "2027-01-16", days: 2, budget: 30000, size: 4, mood: "Adventure", members,
+  const trip: Trip = { dest: "Rishikesh", start: "2027-01-16", days: 2, budget: 30000, size: 4, mood: "Adventure", members,
     stops: [s(1, "Neer Garh Waterfall trek", "Trekking & Nature", 30.146, 78.342), s(1, "Triveni Ghat", "Sightseeing", 30.103, 78.2996), s(1, "Laxman Jhula", "Sightseeing", 30.1262, 78.3297), s(1, "Ram Jhula market", "Shopping", 30.1238, 78.3155),
       s(2, "Kunjapuri Temple hike", "Trekking & Nature", 30.185, 78.306), s(2, "Crystal World water park, Haridwar", "Water Parks", 29.917, 77.985), s(2, "Chotiwala restaurant", "Local Food", 30.1225, 78.3143)],
-    expenses: [e("Cab from Delhi", "Transport", 5200, "Alex"), e("Riverside camp", "Stay", 7600, "Riya"), e("Water park tickets", "Tickets", 3200, "Kabir"), e("Lunch and dinner", "Food", 2860, "Meera"), e("Market shopping", "Shopping", 1450, "Riya")] };
+    expenses: [e("Cab", "Transport", 5200, "Alex"), e("Stay", "Stay", 7600, "Riya"), e("Activity tickets", "Tickets", 3200, "Kabir"), e("Lunch and dinner", "Food", 2860, "Meera"), e("Market shopping", "Shopping", 1450, "Riya")] };
+  if (PLACES[place]) { trip.dest = place; trip.stops = PLACES[place].map(([name, tag, lat, lon], i) => s(i < 3 ? 1 : 2, name, tag, lat, lon)); }
+  return trip;
 }
