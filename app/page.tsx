@@ -45,6 +45,7 @@ import HeroSection from "@/components/HeroSection";
 import SignInPage from "@/components/SignInPage";
 import WelcomeSplash, { getFirstName, getGreetingWord } from "@/components/WelcomeSplash";
 import { GoogleSignIn, normalizeUser, SignOutButton, UserAvatar, UserProfile } from "@/components/GoogleAuth";
+import BrandMark from "@/components/BrandMark";
 import { ConfirmDialog, CustomSelect, DateRangePicker, NumberStepper, SelectOption, ToggleSwitch } from "@/components/ui";
 import { demo, DEMO_NAMES, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
 
@@ -110,19 +111,19 @@ function PathKindLogo({ onClick }: { onClick: () => void }) {
       aria-label="PathKind Home"
     >
       <motion.span
-        className="grid h-9 w-9 place-items-center rounded-xl bg-[#10262a] text-[#f28c28] shadow-md shadow-black/15 dark:bg-[#f28c28] dark:text-[#120b02] dark:shadow-[#f28c28]/25"
-        initial={reduce ? false : { scale: 0.4, rotate: -140 }}
+        className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl bg-gradient-to-b from-[#1a1a21] to-[#08080b] shadow-md shadow-black/25 ring-1 ring-white/10 dark:shadow-black/60"
+        initial={reduce ? false : { scale: 0.45, rotate: -28 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 280, damping: 18, delay: 0.08 }}
-        whileHover={reduce ? undefined : { rotate: 24, scale: 1.07 }}
+        whileHover={reduce ? undefined : { scale: 1.07, rotate: 6 }}
       >
         <motion.span
           className="grid place-items-center"
-          initial={reduce ? false : { rotate: -65 }}
-          animate={{ rotate: [0, 14, -6, 0] }}
-          transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduce ? false : { x: -6, y: 6, opacity: 0 }}
+          animate={{ x: 0, y: 0, opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Compass size={19} strokeWidth={2.4} />
+          <BrandMark size={24} />
         </motion.span>
       </motion.span>
       <span className="flex overflow-hidden text-[1.42rem] font-bold leading-none tracking-tight">

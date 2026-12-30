@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Compass } from "lucide-react";
 import { UserAvatar, UserProfile } from "@/components/GoogleAuth";
+import BrandMark from "@/components/BrandMark";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -99,12 +99,12 @@ export default function WelcomeSplash({
             <UserAvatar user={user} size="lg" />
           </div>
           <motion.span
-            initial={reduce ? false : { scale: 0, rotate: -90 }}
+            initial={reduce ? false : { scale: 0, rotate: -24 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.3 }}
-            className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-xl bg-[#10262a] text-[#f28c28] shadow-md ring-2 ring-[#f4f6f7] dark:bg-[#f28c28] dark:text-[#120b02] dark:ring-[#060608]"
+            className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-xl bg-gradient-to-b from-[#1a1a21] to-[#08080b] shadow-md ring-2 ring-[#f4f6f7] dark:ring-[#060608]"
           >
-            <Compass size={14} strokeWidth={2.5} />
+            <BrandMark size={17} />
           </motion.span>
         </motion.div>
 

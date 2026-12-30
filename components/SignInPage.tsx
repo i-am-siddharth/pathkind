@@ -1,8 +1,9 @@
 "use client";
 import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { GoogleSignIn, UserProfile } from "@/components/GoogleAuth";
+import BrandMark from "@/components/BrandMark";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -74,12 +75,12 @@ export default function SignInPage({
       <div className="relative z-10 my-auto flex w-full max-w-sm flex-col items-center py-8 text-center">
         {/* Clean Brand Mark */}
         <motion.div
-          initial={reduce ? false : { scale: 0.65, rotate: -90, opacity: 0 }}
+          initial={reduce ? false : { scale: 0.65, rotate: -18, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 280, damping: 22, delay: 0.05 }}
-          className="mb-7 grid h-14 w-14 place-items-center rounded-2xl bg-[#10262a] text-[#f28c28] shadow-xl shadow-[#10262a]/20 dark:bg-[#f28c28] dark:text-[#120b02] dark:shadow-[#f28c28]/25"
+          className="mb-7 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-b from-[#1a1a21] to-[#08080b] shadow-2xl shadow-black/30 ring-1 ring-white/10"
         >
-          <Compass size={28} strokeWidth={2.2} />
+          <BrandMark size={40} />
         </motion.div>
 
         <motion.h1
