@@ -1,35 +1,96 @@
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap");
 @tailwind base; @tailwind components; @tailwind utilities;
+
 :root{color-scheme:light}
 .dark{color-scheme:dark}
-body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -120px,#d7e8ec,transparent),linear-gradient(#e6ebee,#cfdae2) fixed;color:#10262a;min-height:100vh}
-.dark body{background:radial-gradient(820px 460px at 50% -140px,rgba(25,95,92,.32),transparent),#071518;color:#eef6f3}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+  background:radial-gradient(900px 500px at 50% -120px,#d7e8ec,transparent),linear-gradient(#e8edf0,#d4dde4) fixed;
+  color:#10262a;
+  min-height:100vh;
+}
+.dark body{
+  background:
+    radial-gradient(760px 420px at 50% -160px,rgba(242,140,40,.08),transparent 70%),
+    radial-gradient(640px 360px at 90% 100%,rgba(255,255,255,.025),transparent),
+    #060608;
+  color:#f4f4f5;
+}
+
+/* Smooth fallback transition when View Transitions API isn't available */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning .glass,
+html.theme-transitioning .glass-subtle,
+html.theme-transitioning .field-modern,
+html.theme-transitioning nav.glass{
+  transition:background-color .4s ease,border-color .4s ease,color .3s ease,box-shadow .4s ease !important;
+}
+
+/* Radial circular wipe via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root){
+  animation:none;
+  mix-blend-mode:normal;
+}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:9999}
+
 @layer components{
-.glass{@apply rounded-3xl border border-white/70 bg-white/75 p-5 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:shadow-black/35}
-.glass-subtle{@apply rounded-3xl border border-black/[0.06] bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0d2226]/75 dark:shadow-black/25}
-.field{@apply w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#10262a]/40 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.12] dark:bg-[#09191d] dark:placeholder:text-white/35 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
-.field-modern{@apply w-full rounded-2xl border border-black/10 bg-white/95 px-3.5 py-2.5 text-base text-[#10262a] outline-none transition focus:border-[#10262a]/45 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.12] dark:bg-[#091a1e]/95 dark:text-[#eef6f3] dark:placeholder:text-white/35 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
-.btn{@apply rounded-full bg-[#10262a] px-4 py-2.5 font-semibold text-white transition active:scale-[0.97] disabled:opacity-45 dark:bg-[#f28c28] dark:text-[#1d1205]}
-.btn-soft{@apply rounded-full border border-black/10 bg-black/[0.05] px-4 py-2 text-sm font-semibold text-[#10262a] transition hover:bg-black/[0.09] active:scale-[0.97] disabled:opacity-45 dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#eef6f3] dark:hover:bg-white/[0.14]}
+.glass{@apply rounded-3xl border border-white/75 bg-white/75 p-5 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#111114]/90 dark:shadow-black/60}
+.glass-subtle{@apply rounded-3xl border border-black/[0.06] bg-white/65 p-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#0e0e11]/90 dark:shadow-black/50}
+.field{@apply w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-[#10262a]/40 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.1] dark:bg-[#16161a] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
+.field-modern{@apply w-full rounded-2xl border border-black/10 bg-white/95 px-3.5 py-2.5 text-base text-[#10262a] outline-none transition focus:border-[#10262a]/45 focus:ring-2 focus:ring-[#10262a]/10 dark:border-white/[0.1] dark:bg-[#16161a] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#f28c28]/70 dark:focus:ring-[#f28c28]/20}
+.btn{@apply rounded-full bg-[#10262a] px-4 py-2.5 font-semibold text-white transition active:scale-[0.97] disabled:opacity-45 dark:bg-[#f28c28] dark:text-[#120b02]}
+.btn-soft{@apply rounded-full border border-black/10 bg-black/[0.05] px-4 py-2 text-sm font-semibold text-[#10262a] transition hover:bg-black/[0.09] active:scale-[0.97] disabled:opacity-45 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-zinc-100 dark:hover:bg-white/[0.12]}
 .btn-danger-soft{@apply rounded-full border border-red-500/25 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-500/15 active:scale-[0.97] disabled:opacity-40 dark:border-red-400/25 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25}
-.icon{@apply rounded-full p-2 transition hover:bg-black/5 dark:hover:bg-white/10}}
+.icon{@apply rounded-full p-2 transition hover:bg-black/5 dark:hover:bg-white/[0.08]}}
+
 .pin{background:#e8590c;color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:700}
 .serif{font-family:"Instrument Serif",Georgia,serif}
-.hero{background:linear-gradient(transparent 28%,rgba(6,24,22,.82)),url(/hero.jpg) center/cover,radial-gradient(60% 14% at 70% 30%,#fff3c4 40%,transparent),radial-gradient(45% 10% at 35% 36%,#ffe9b0 40%,transparent),linear-gradient(175deg,#0c3b42,#2f8c8a 38%,#8a9a3c 62%,#c9742b)}
+
+.hero-bg{
+  background:
+    linear-gradient(transparent 26%,rgba(4,10,12,.84)),
+    url(/hero.jpg) center/cover,
+    radial-gradient(60% 14% at 70% 30%,#fff3c4 40%,transparent),
+    radial-gradient(45% 10% at 35% 36%,#ffe9b0 40%,transparent),
+    linear-gradient(175deg,#0c3b42,#2f8c8a 38%,#8a9a3c 62%,#c9742b);
+}
+.dark .hero-bg{
+  background:
+    linear-gradient(180deg,rgba(6,6,8,.18) 0%,rgba(6,6,8,.12) 32%,rgba(6,6,8,.88) 100%),
+    url(/hero.jpg) center/cover,
+    radial-gradient(60% 14% at 70% 30%,#ffe4a8 35%,transparent),
+    radial-gradient(45% 10% at 35% 36%,#ffd88a 35%,transparent),
+    linear-gradient(175deg,#0f2d32,#226867 36%,#6b772e 60%,#a85d1d);
+}
+
 .bubble{position:absolute;background:#fff;color:#10262a;border-radius:.95rem .95rem .2rem .95rem;padding:.45rem .9rem;font-weight:600;font-size:.82rem;box-shadow:0 10px 24px #0004}
-.b0{top:1.75rem;left:1.25rem}.b1{top:6.5rem;right:1.25rem}
-.cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#1d1205;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700;box-shadow:0 10px 24px rgba(242,140,40,.28);transition:transform .2s,box-shadow .2s}
+.dark .bubble{background:rgba(20,20,24,.9);color:#f4f4f5;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px)}
+.b0{top:1.75rem;left:1.25rem}
+.b1{top:6.5rem;right:1.25rem}
+
+.cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#140b02;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700;box-shadow:0 10px 28px rgba(242,140,40,.32);transition:transform .2s,box-shadow .2s}
+.cta:hover{box-shadow:0 14px 34px rgba(242,140,40,.42)}
 .cta:active{transform:scale(.97)}
-.cta span{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:50%;background:#fff;transition:transform .25s}
+.cta span{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.22,1,.36,1)}
 .cta:hover span{transform:rotate(45deg)}
+
 .ticket{-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-nav.glass{background:rgba(16,52,48,.92);color:#fbf4e6;border-radius:99px;border-color:rgba(255,255,255,.14)}
-main>section,main>form{animation:rise .55s cubic-bezier(.22,1,.36,1) backwards}
-main>section+section,main>section+form{animation-delay:.08s}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}}
-.bubble{animation:bob 3.5s ease-in-out infinite}.b1{animation-delay:-1.7s}
+
+nav.glass{background:rgba(16,38,42,.92);color:#fbf4e6;border-radius:99px;border-color:rgba(255,255,255,.14)}
+.dark nav.glass{background:rgba(18,18,22,.9);color:#f4f4f5;border-color:rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.72)}
+
+.bubble{animation:bob 3.8s ease-in-out infinite}.b1{animation-delay:-1.9s}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .trail{animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-14}}
+
 ::selection{background:rgba(242,140,40,.3)}
-@media(prefers-reduced-motion:reduce){main>section,main>form,.bubble,.trail{animation:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .bubble,.trail{animation:none}
+  html.theme-transitioning *{transition:none !important}
+}

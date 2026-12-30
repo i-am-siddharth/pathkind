@@ -105,7 +105,7 @@ export function CustomSelect({
     <div ref={wrapRef} className={`relative ${className}`}>
       {name && <input type="hidden" name={name} value={current} />}
       {label && (
-        <span id={labelId} className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">
+        <span id={labelId} className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">
           {label}
         </span>
       )}
@@ -147,7 +147,7 @@ export function CustomSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: openUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute left-0 right-0 z-40 max-h-64 overflow-y-auto rounded-2xl border border-black/10 bg-white/95 p-1.5 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-white/15 dark:bg-[#0d2226]/95 dark:shadow-black/50 ${
+            className={`absolute left-0 right-0 z-40 max-h-64 overflow-y-auto rounded-2xl border border-black/10 bg-white/95 p-1.5 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-white/[0.12] dark:bg-[#141418]/95 dark:shadow-black/70 ${
               openUp ? "bottom-full mb-2" : "top-full mt-2"
             }`}
           >
@@ -165,8 +165,8 @@ export function CustomSelect({
                     isSelected
                       ? "bg-[#10262a] font-semibold text-white dark:bg-[#f28c28]/20 dark:text-[#ffb468]"
                       : isActive
-                      ? "bg-black/[0.06] text-[#10262a] dark:bg-white/[0.08] dark:text-[#eef6f3]"
-                      : "text-[#10262a] dark:text-[#eef6f3]/90"
+                      ? "bg-black/[0.06] text-[#10262a] dark:bg-white/[0.08] dark:text-zinc-100"
+                      : "text-[#10262a] dark:text-zinc-200"
                   }`}
                 >
                   {opt.icon && (
@@ -174,7 +174,7 @@ export function CustomSelect({
                       className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${
                         isSelected
                           ? "bg-white/15 text-white dark:bg-[#f28c28]/25 dark:text-[#ffb468]"
-                          : "bg-black/[0.05] text-[#10262a]/80 dark:bg-white/10 dark:text-[#eef6f3]/80"
+                          : "bg-black/[0.05] text-[#10262a]/80 dark:bg-white/10 dark:text-zinc-300"
                       }`}
                     >
                       {opt.icon}
@@ -185,7 +185,7 @@ export function CustomSelect({
                     {opt.hint && (
                       <span
                         className={`block truncate text-xs font-normal ${
-                          isSelected ? "text-white/75 dark:text-[#ffb468]/75" : "text-[#10262a]/55 dark:text-[#eef6f3]/50"
+                          isSelected ? "text-white/75 dark:text-[#ffb468]/75" : "text-[#10262a]/55 dark:text-zinc-400"
                         }`}
                       >
                         {opt.hint}
@@ -332,7 +332,7 @@ export function DateRangePicker({
       <input type="hidden" name={nameEnd} value={end} />
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">
+          <span className="text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">
             Trip dates
           </span>
           {tripDays > 0 && (
@@ -382,7 +382,7 @@ export function DateRangePicker({
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 50, opacity: 0, scale: 0.98 }}
               transition={spring}
-              className="w-full max-w-md overflow-hidden rounded-t-3xl border border-black/10 bg-[#f8fafb] p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#0d2125] dark:text-[#eef6f3] sm:rounded-3xl"
+              className="w-full max-w-md overflow-hidden rounded-t-3xl border border-black/10 bg-[#f8fafb] p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#121215] dark:text-zinc-100 sm:rounded-3xl"
             >
               {/* Header */}
               <div className="mb-4 flex items-center justify-between">
@@ -539,7 +539,7 @@ export function NumberStepper({
   return (
     <div>
       {name && <input type="hidden" name={name} value={value} />}
-      <span className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">
+      <span className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">
         {label}
       </span>
       <div className="field-modern flex h-12 items-center justify-between gap-1 !p-1.5">
@@ -576,7 +576,7 @@ export function ToggleSwitch({
   label,
 }: {
   checked: boolean;
-  onChange: (next: boolean) => void;
+  onChange: (next: boolean, e: React.MouseEvent<HTMLButtonElement>) => void;
   label: string;
 }) {
   return (
@@ -585,7 +585,7 @@ export function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={() => onChange(!checked)}
+      onClick={e => onChange(!checked, e)}
       className={`relative flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28c28] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
         checked ? "bg-[#f28c28]" : "bg-[#10262a]/20 dark:bg-white/20"
       }`}
@@ -597,7 +597,18 @@ export function ToggleSwitch({
           checked ? "ml-auto" : ""
         }`}
       >
-        {checked ? <Moon size={13} /> : <Sun size={13} />}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={checked ? "moon" : "sun"}
+            initial={{ rotate: -60, scale: 0.5, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={{ rotate: 60, scale: 0.5, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="grid place-items-center"
+          >
+            {checked ? <Moon size={13} /> : <Sun size={13} />}
+          </motion.span>
+        </AnimatePresence>
       </motion.span>
     </button>
   );
@@ -645,7 +656,7 @@ export function ConfirmDialog({
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 24, opacity: 0, scale: 0.97 }}
             transition={spring}
-            className="w-full max-w-sm space-y-4 rounded-3xl border border-black/10 bg-white/95 p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#0d2125] dark:text-[#eef6f3]"
+            className="w-full max-w-sm space-y-4 rounded-3xl border border-black/10 bg-white/95 p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#121215] dark:text-zinc-100"
           >
             <div className="space-y-1.5">
               <h3 className="text-lg font-semibold">{title}</h3>

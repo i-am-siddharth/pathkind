@@ -1,25 +1,28 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion, MotionValue, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  ArrowUpRight,
   Cake,
+  CalendarDays,
   Camera,
   Check,
   Compass,
   Download,
+  Droplets,
   Gamepad2,
   GraduationCap,
   Heart,
   Home,
+  IndianRupee,
+  Landmark,
   ListChecks,
   Loader2,
-  LogOut,
   Map as MapIcon,
   MapPin,
+  Moon,
   MoreVertical,
   Mountain,
   Palette,
@@ -30,26 +33,22 @@ import {
   Smartphone,
   Sparkles,
   Sun,
-  Moon,
   Trash2,
   Trees,
-  User,
   Users,
   Utensils,
   Wallet,
   Waves,
-  Landmark,
-  Droplets,
-  IndianRupee,
-  CalendarDays,
-  LogIn,
 } from "lucide-react";
 import RouteMap from "@/components/Map";
-import HeroFlight from "@/components/HeroFlight";
+import HeroSection from "@/components/HeroSection";
+import SignInPage from "@/components/SignInPage";
+import WelcomeSplash, { getFirstName, getGreetingWord } from "@/components/WelcomeSplash";
+import { GoogleSignIn, normalizeUser, SignOutButton, UserAvatar, UserProfile } from "@/components/GoogleAuth";
 import { ConfirmDialog, CustomSelect, DateRangePicker, NumberStepper, SelectOption, ToggleSwitch } from "@/components/ui";
 import { demo, DEMO_NAMES, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
 
-const spring = { type: "spring", stiffness: 350, damping: 30 } as const;
+const spring = { type: "spring", stiffness: 360, damping: 30 } as const;
 const TABS = [
   ["home", Home, "Plan"],
   ["days", ListChecks, "Itinerary"],
@@ -97,6 +96,56 @@ const SPLIT_MODES: SelectOption[] = [
   { value: "percent", label: "Percentages", hint: "Must total 100%" },
 ];
 
+function PathKindLogo({ onClick }: { onClick: () => void }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      className="group flex items-center gap-2.5 rounded-2xl pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28c28]"
+      initial={reduce ? false : { opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={reduce ? undefined : { scale: 0.96 }}
+      aria-label="PathKind Home"
+    >
+      <motion.span
+        className="grid h-9 w-9 place-items-center rounded-xl bg-[#10262a] text-[#f28c28] shadow-md shadow-black/15 dark:bg-[#f28c28] dark:text-[#120b02] dark:shadow-[#f28c28]/25"
+        initial={reduce ? false : { scale: 0.4, rotate: -140 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 280, damping: 18, delay: 0.08 }}
+        whileHover={reduce ? undefined : { rotate: 24, scale: 1.07 }}
+      >
+        <motion.span
+          className="grid place-items-center"
+          initial={reduce ? false : { rotate: -65 }}
+          animate={{ rotate: [0, 14, -6, 0] }}
+          transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Compass size={19} strokeWidth={2.4} />
+        </motion.span>
+      </motion.span>
+      <span className="flex overflow-hidden text-[1.42rem] font-bold leading-none tracking-tight">
+        <motion.span
+          initial={reduce ? false : { y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.42, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        >
+          Path
+        </motion.span>
+        <motion.span
+          className="text-[#d97706] dark:text-[#f28c28]"
+          initial={reduce ? false : { y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.42, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          Kind
+        </motion.span>
+      </span>
+    </motion.button>
+  );
+}
+
 function DockItem({ x, Icon, label, active, onClick }: { x: MotionValue<number>; Icon: any; label: string; active: boolean; onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const d = useTransform(x, v => {
@@ -106,80 +155,30 @@ function DockItem({ x, Icon, label, active, onClick }: { x: MotionValue<number>;
   const scale = useSpring(useTransform(d, [-100, 0, 100], [1, 1.3, 1]), spring);
   return (
     <motion.button ref={ref} style={{ scale, originY: 1 }} onClick={onClick} className="relative flex w-16 flex-col items-center gap-0.5 py-2 text-[11px] font-medium">
-      {active && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-full bg-white/15" />}
+      {active && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-full bg-white/[0.16]" />}
       <Icon size={20} strokeWidth={active ? 2.3 : 1.9} />
-      <span className={active ? "text-white" : "text-white/75"}>{label}</span>
+      <span className={active ? "text-white" : "text-white/70"}>{label}</span>
     </motion.button>
   );
 }
 
-function GoogleSignIn({ onName, compact = false }: { onName: (n: string) => void; compact?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const id = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-  useEffect(() => {
-    if (!id) return;
-    const show = () => {
-      const g = (window as any).google?.accounts.id;
-      if (!g || !ref.current) return;
-      g.initialize({
-        client_id: id,
-        callback: (r: { credential: string }) => {
-          const b = atob(r.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
-          onName(JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)))).name);
-        },
-      });
-      g.renderButton(ref.current, { theme: "outline", size: "large", shape: "pill", width: 280 });
-    };
-    if ((window as any).google) return show();
-    const el = document.createElement("script");
-    el.src = "https://accounts.google.com/gsi/client";
-    el.onload = show;
-    document.head.appendChild(el);
-    return () => {
-      el.onload = null;
-    };
-  }, [id, onName]);
-
-  if (id) return <div ref={ref} className="flex justify-center" />;
-
-  return (
-    <form
-      className={compact ? "flex items-center gap-2" : "flex flex-col gap-2.5 sm:flex-row"}
-      onSubmit={ev => {
-        ev.preventDefault();
-        const n = String(new FormData(ev.currentTarget).get("n")).trim();
-        if (n) onName(n);
-      }}
-    >
-      <div className="relative flex-1">
-        <User size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 opacity-45" />
-        <input
-          name="n"
-          required
-          aria-label="Your name"
-          placeholder="Your name"
-          autoComplete="name"
-          className="field-modern h-11 !pl-10 text-sm"
-        />
-      </div>
-      <button type="submit" className="btn flex h-11 shrink-0 items-center justify-center gap-1.5 !px-5 text-sm">
-        <LogIn size={15} />
-        <span>Sign in</span>
-      </button>
-    </form>
-  );
-}
-
 function InstallCard({ install, onInstall }: { install: any; onInstall: () => void }) {
+  const reduce = useReducedMotion();
   return (
-    <section className="glass-subtle space-y-3.5">
+    <motion.section
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="glass-subtle space-y-3.5"
+    >
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#10262a]/[0.08] text-[#10262a] dark:bg-[#f28c28]/15 dark:text-[#f5a454]">
           <Smartphone size={19} />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[0.95rem] font-semibold">Install PathKind</h2>
-          <p className="text-xs opacity-65">Quick home-screen access on any phone</p>
+          <p className="text-xs opacity-60">Quick home-screen access on any phone</p>
         </div>
         {install && (
           <button type="button" onClick={onInstall} className="btn flex shrink-0 items-center gap-1.5 !px-3.5 !py-2 text-xs">
@@ -189,30 +188,33 @@ function InstallCard({ install, onInstall }: { install: any; onInstall: () => vo
         )}
       </div>
       <div className="grid gap-2 text-xs sm:grid-cols-2">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/[0.07] dark:bg-white/[0.03]">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
             <MoreVertical size={13} />
           </span>
           <p className="leading-relaxed opacity-80">
-            <strong className="font-semibold text-[#10262a] dark:text-white">Android:</strong> Open in Chrome, tap ⋮ then “Add to Home screen”.
+            <strong className="font-semibold text-[#10262a] dark:text-zinc-100">Android:</strong> Open in Chrome, tap ⋮ then “Add to Home screen”.
           </p>
         </div>
-        <div className="flex items-start gap-2.5 rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-black/[0.06] bg-white/70 p-3 dark:border-white/[0.07] dark:bg-white/[0.03]">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-400">
             <Share size={13} />
           </span>
           <p className="leading-relaxed opacity-80">
-            <strong className="font-semibold text-[#10262a] dark:text-white">iPhone:</strong> Open in Safari, tap Share then “Add to Home Screen”.
+            <strong className="font-semibold text-[#10262a] dark:text-zinc-100">iPhone:</strong> Open in Safari, tap Share then “Add to Home Screen”.
           </p>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
 export default function Page() {
+  const reduce = useReducedMotion();
   const [trip, setTrip] = useStored<Trip | null>("pathkind.trip", null);
   const [dark, setDark] = useStored("pathkind.dark", false);
+  const [rawUser, setRawUser] = useStored<UserProfile | string | null>("pathkind.user", null);
+  const user = useMemo(() => normalizeUser(rawUser), [rawUser]);
   const [tab, setTab] = useState("home");
   const [day, setDay] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -223,7 +225,6 @@ export default function Page() {
   const [who, setWho] = useState<string[]>([]);
   const [vals, setVals] = useState<Record<string, number>>({});
   const x = useMotionValue(Infinity);
-  const [user, setUser] = useStored("pathkind.user", "");
   const [peek, setPeek] = useState(false);
   const [install, setInstall] = useState<any>(null);
   const [place, setPlace] = useState("Rishikesh");
@@ -231,6 +232,9 @@ export default function Page() {
   const [size, setSize] = useState(4);
   const [mood, setMood] = useState(Object.keys(MOODS)[0]);
   const [dates, setDates] = useState<[string, string]>(["", ""]);
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [splashUser, setSplashUser] = useState<UserProfile | null>(null);
+  const [greetingWord, setGreetingWord] = useState("Welcome back");
   const [pendingConfirm, setPendingConfirm] = useState<{
     title: string;
     description: string;
@@ -254,11 +258,73 @@ export default function Page() {
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     };
     setDates([fmt(0), fmt(1)]);
+    setGreetingWord(getGreetingWord());
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  // Smooth radial circular wipe transition for theme changes (with fallback)
+  const toggleTheme = useCallback(
+    (next: boolean, ev?: React.MouseEvent<HTMLElement>) => {
+      if (next === dark) return;
+      const doc = document as Document & {
+        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+      };
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const apply = () => {
+        document.documentElement.classList.toggle("dark", next);
+        setDark(next);
+      };
+
+      if (!doc.startViewTransition || prefersReduced) {
+        document.documentElement.classList.add("theme-transitioning");
+        apply();
+        window.setTimeout(() => document.documentElement.classList.remove("theme-transitioning"), 450);
+        return;
+      }
+
+      const cx = ev ? ev.clientX : window.innerWidth - 36;
+      const cy = ev ? ev.clientY : 32;
+      const endRadius = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
+
+      const transition = doc.startViewTransition(() => {
+        apply();
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${endRadius}px at ${cx}px ${cy}px)`],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+    },
+    [dark, setDark]
+  );
+
+  const handleSignIn = useCallback(
+    (profile: UserProfile) => {
+      setRawUser(profile);
+      setShowSignIn(false);
+      setSplashUser(profile);
+      setTab("home");
+    },
+    [setRawUser]
+  );
+
+  const handleSignOut = useCallback(() => {
+    setRawUser(null);
+  }, [setRawUser]);
 
   const showTrip = () => {
     setPeek(true);
@@ -381,16 +447,51 @@ export default function Page() {
 
   return (
     <main className="mx-auto max-w-md space-y-5 px-4 pb-32 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-center justify-between gap-4 py-1.5">
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#10262a] text-[#f28c28] shadow-sm dark:bg-[#f28c28] dark:text-[#1d1205]">
-            <Compass size={17} strokeWidth={2.4} />
-          </span>
-          PathKind
-        </h1>
-        <button aria-label="Toggle dark mode" className="icon border border-black/[0.06] bg-white/60 dark:border-white/10 dark:bg-white/[0.07]" onClick={() => setDark(!dark)}>
-          {dark ? <Sun size={19} /> : <Moon size={19} />}
-        </button>
+      {/* Animated navbar */}
+      <header className="flex items-center justify-between gap-3 py-1.5">
+        <PathKindLogo onClick={() => setTab("home")} />
+        <div className="flex items-center gap-2">
+          {user ? (
+            <motion.button
+              type="button"
+              onClick={() => setTab("settings")}
+              whileTap={reduce ? undefined : { scale: 0.92 }}
+              aria-label={`Account: ${user.name}`}
+              className="rounded-2xl transition ring-1 ring-black/10 hover:ring-[#f28c28]/60 dark:ring-white/[0.14]"
+            >
+              <UserAvatar user={user} size="sm" />
+            </motion.button>
+          ) : (
+            <motion.button
+              type="button"
+              onClick={() => setShowSignIn(true)}
+              whileTap={reduce ? undefined : { scale: 0.94 }}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/75 px-3.5 text-xs font-semibold text-[#10262a] shadow-sm backdrop-blur-md transition hover:border-[#f28c28]/50 hover:bg-white dark:border-white/[0.12] dark:bg-zinc-900/90 dark:text-zinc-100 dark:hover:border-[#f28c28]/60"
+            >
+              Sign in
+            </motion.button>
+          )}
+          <motion.button
+            type="button"
+            aria-label="Toggle dark mode"
+            onClick={e => toggleTheme(!dark, e)}
+            whileTap={reduce ? undefined : { scale: 0.88 }}
+            className="icon relative grid h-10 w-10 place-items-center overflow-hidden border border-black/[0.08] bg-white/70 shadow-sm dark:border-white/[0.12] dark:bg-zinc-900/90"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={dark ? "sun" : "moon"}
+                initial={reduce ? false : { rotate: -90, scale: 0.4, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={reduce ? undefined : { rotate: 90, scale: 0.4, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="grid place-items-center"
+              >
+                {dark ? <Sun size={19} className="text-[#f5a454]" /> : <Moon size={19} />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        </div>
       </header>
 
       {error && !sheet && (
@@ -401,30 +502,46 @@ export default function Page() {
 
       {tab === "home" && (
         <>
-          {/* Hero card with curved flight animation strictly clipped inside */}
-          <section className="hero relative flex min-h-[76vh] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white shadow-xl shadow-slate-900/20 dark:shadow-black/45">
-            <HeroFlight />
-            <span className="bubble b0">Plan together</span>
-            <span className="bubble b1">Split fairly</span>
-            <svg aria-hidden viewBox="0 0 300 72" className="mb-1 w-full opacity-95">
-              <path className="trail" d="M10 58 C80 8 145 80 205 34 S270 18 290 14" fill="none" stroke="white" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" />
-              <circle cx="10" cy="58" r="6.5" fill="#c6e52f" />
-              <circle cx="290" cy="14" r="6.5" fill="#c6e52f" />
-            </svg>
-            <h2 className="text-[2.75rem] font-semibold leading-[1.04] tracking-tight">
-              <em className="serif font-normal">Wander</em> with friends, settle up <em className="serif font-normal">without fuss</em>
-            </h2>
-            <p className="mb-5 mt-3 text-[0.95rem] text-white/85">Plan the days, map the stops and split the bill.</p>
-            <button type="button" className="cta self-start" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}>
-              <span>
-                <ArrowUpRight size={19} strokeWidth={2.3} />
-              </span>
-              Plan a trip
-            </button>
-          </section>
+          {/* Personalized greeting when signed in */}
+          {user && (
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="px-1"
+            >
+              <p className="text-[0.95rem] tracking-tight opacity-85">
+                {greetingWord},{" "}
+                <em className="serif text-2xl leading-none text-[#b35c0a] dark:text-[#f5a454]">{getFirstName(user.name)}</em>
+              </p>
+            </motion.div>
+          )}
 
-          {/* Try a demo trip — visual 2×2 destination picker card */}
-          <section className="glass-subtle space-y-4">
+          {/* Parallax Hero Card with curved flight animation clipped inside */}
+          <HeroSection onPlanClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })} />
+
+          {/* Quiet sign-in link when signed out */}
+          {!user && (
+            <div className="flex items-center justify-end px-1">
+              <button
+                type="button"
+                onClick={() => setShowSignIn(true)}
+                className="inline-flex items-center gap-1 text-xs font-medium opacity-60 transition hover:opacity-100"
+              >
+                Using as guest · <span className="font-semibold text-[#b35c0a] dark:text-[#f5a454]">Sign in</span>
+                <ArrowRight size={12} className="text-[#b35c0a] dark:text-[#f5a454]" />
+              </button>
+            </div>
+          )}
+
+          {/* Try a demo trip — 2×2 destination gallery */}
+          <motion.section
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="glass-subtle space-y-4"
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#f28c28]/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#b35c0a] dark:text-[#ffb468]">
@@ -432,7 +549,7 @@ export default function Page() {
                 </span>
                 <h3 className="text-lg font-semibold tracking-tight">Try a demo trip</h3>
               </div>
-              <span className="text-xs opacity-55">{DEMO_NAMES.length} ready</span>
+              <span className="text-xs opacity-50">{DEMO_NAMES.length} ready</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Choose demo destination">
@@ -440,16 +557,19 @@ export default function Page() {
                 const active = place === name;
                 const meta = DEMO_META[name];
                 return (
-                  <button
+                  <motion.button
                     key={name}
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    whileHover={reduce ? undefined : { y: -2 }}
+                    whileTap={reduce ? undefined : { scale: 0.96 }}
+                    transition={{ type: "spring", stiffness: 450, damping: 28 }}
                     onClick={() => setPlace(name)}
-                    className={`group relative flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.97] ${
+                    className={`group relative flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-colors ${
                       active
-                        ? "border-[#10262a] bg-[#10262a] text-white shadow-md dark:border-[#f28c28]/70 dark:bg-[#f28c28]/15 dark:text-white"
-                        : "border-black/[0.08] bg-white/75 text-[#10262a] hover:border-black/20 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-[#eef6f3] dark:hover:border-white/20"
+                        ? "border-[#10262a] bg-[#10262a] text-white shadow-md dark:border-[#f28c28]/70 dark:bg-[#f28c28]/[0.14] dark:text-zinc-50"
+                        : "border-black/[0.08] bg-white/75 text-[#10262a] hover:border-black/20 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-100 dark:hover:border-white/20"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between">
@@ -457,60 +577,65 @@ export default function Page() {
                         className={`grid h-8 w-8 place-items-center rounded-xl transition-colors ${
                           active
                             ? "bg-white/15 text-[#f28c28] dark:bg-[#f28c28]/25 dark:text-[#ffb468]"
-                            : "bg-black/[0.05] text-[#10262a]/75 dark:bg-white/10 dark:text-[#eef6f3]/75"
+                            : "bg-black/[0.05] text-[#10262a]/75 dark:bg-white/[0.08] dark:text-zinc-300"
                         }`}
                       >
                         {meta?.icon ?? <MapPin size={16} />}
                       </span>
-                      {active && (
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#f28c28] text-[#1d1205]">
-                          <Check size={12} strokeWidth={3} />
-                        </span>
-                      )}
+                      <AnimatePresence>
+                        {active && (
+                          <motion.span
+                            initial={{ scale: 0, rotate: -45 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            exit={{ scale: 0 }}
+                            transition={spring}
+                            className="grid h-5 w-5 place-items-center rounded-full bg-[#f28c28] text-[#120b02]"
+                          >
+                            <Check size={12} strokeWidth={3} />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </div>
                     <div>
                       <span className="block text-sm font-semibold leading-tight">{name}</span>
                       <span className={`mt-0.5 block text-[11px] ${active ? "text-white/70" : "opacity-55"}`}>{meta?.vibe}</span>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
 
             <div className="flex items-center justify-between gap-3 pt-0.5">
-              <span className="text-xs opacity-60">{user ? "2-day sample itinerary" : "No sign-in needed"}</span>
-              <button type="button" onClick={loadDemo} className="btn flex items-center gap-1.5 !px-5 !py-2.5 text-sm">
+              <span className="text-xs opacity-55">{user ? "2-day sample itinerary" : "No sign-in needed"}</span>
+              <motion.button
+                type="button"
+                whileTap={reduce ? undefined : { scale: 0.96 }}
+                onClick={loadDemo}
+                className="btn flex items-center gap-1.5 !px-5 !py-2.5 text-sm"
+              >
                 Explore {place}
                 <ArrowRight size={15} />
-              </button>
+              </motion.button>
             </div>
-          </section>
-
-          {/* Compact inline sign-in banner */}
-          {!user && (
-            <section className="glass-subtle space-y-3">
-              <div className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1b5a58] to-[#f28c28] text-white shadow-sm">
-                  <User size={16} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold leading-tight">Personalize your trips</p>
-                  <p className="text-xs opacity-60">Stored locally on this device only</p>
-                </div>
-              </div>
-              <GoogleSignIn onName={setUser} compact />
-            </section>
-          )}
+          </motion.section>
 
           {/* Editorial Trip Builder Card */}
-          <form id="plan" onSubmit={create} className="glass scroll-mt-4 space-y-5">
+          <motion.form
+            id="plan"
+            onSubmit={create}
+            initial={reduce ? false : { opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="glass scroll-mt-4 space-y-5"
+          >
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b35c0a] dark:text-[#f5a454]">Custom itinerary</p>
                 <h3 className="serif mt-0.5 text-[2rem] leading-none">Design your own trip</h3>
               </div>
               {tripDaysPreview > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/[0.06] px-2.5 py-1 text-xs font-medium dark:bg-white/10">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/[0.06] px-2.5 py-1 text-xs font-medium dark:bg-white/[0.08]">
                   <CalendarDays size={13} className="opacity-70" />
                   {tripDaysPreview}d · {size}p
                 </span>
@@ -520,7 +645,7 @@ export default function Page() {
             <div className="space-y-4">
               {/* Destination */}
               <div>
-                <label htmlFor="dest-input" className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">
+                <label htmlFor="dest-input" className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">
                   Destination
                 </label>
                 <div className="relative">
@@ -536,16 +661,12 @@ export default function Page() {
               </div>
 
               {/* Unified custom date range picker */}
-              <DateRangePicker
-                start={dates[0]}
-                end={dates[1]}
-                onChange={(s, e) => setDates([s, e])}
-              />
+              <DateRangePicker start={dates[0]} end={dates[1]} onChange={(s, e) => setDates([s, e])} />
 
               {/* Budget & People */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="budget-input" className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">
+                  <label htmlFor="budget-input" className="mb-1.5 block text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">
                     Total budget
                   </label>
                   <div className="relative">
@@ -579,36 +700,38 @@ export default function Page() {
               {/* Interests pills */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-[#eef6f3]/70">Interests</span>
-                  <span className="text-[11px] opacity-55">{tags.length} selected</span>
+                  <span className="text-xs font-medium tracking-wide text-[#10262a]/70 dark:text-zinc-400">Interests</span>
+                  <span className="text-[11px] opacity-50">{tags.length} selected</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {TAG_NAMES.map(t => {
                     const active = tags.includes(t);
                     return (
-                      <button
+                      <motion.button
                         type="button"
                         key={t}
+                        whileTap={reduce ? undefined : { scale: 0.93 }}
                         aria-pressed={active}
                         onClick={() => setTags(active ? tags.filter(y => y !== t) : [...tags, t])}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all active:scale-95 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[#10262a] bg-[#10262a] text-white shadow-sm dark:border-[#f28c28] dark:bg-[#f28c28] dark:text-[#1d1205]"
-                            : "border-black/[0.12] bg-white/60 text-[#10262a]/80 hover:border-black/25 dark:border-white/15 dark:bg-white/[0.04] dark:text-[#eef6f3]/75 dark:hover:border-white/30"
+                            ? "border-[#10262a] bg-[#10262a] text-white shadow-sm dark:border-[#f28c28] dark:bg-[#f28c28] dark:text-[#120b02]"
+                            : "border-black/[0.12] bg-white/60 text-[#10262a]/80 hover:border-black/25 dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-white/25"
                         }`}
                       >
                         <span className={active ? "opacity-100" : "opacity-65"}>{TAG_ICONS[t]}</span>
                         {t}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={busy}
+              whileTap={reduce ? undefined : { scale: 0.98 }}
               className="btn flex h-12 w-full items-center justify-center gap-2 text-[0.95rem] shadow-lg shadow-[#10262a]/15 dark:shadow-[#f28c28]/20"
             >
               {busy ? (
@@ -622,19 +745,19 @@ export default function Page() {
                   Plan my trip
                 </>
               )}
-            </button>
-          </form>
+            </motion.button>
+          </motion.form>
         </>
       )}
 
       {tab !== "home" && tab !== "settings" && !trip && (
         <section className="glass-subtle space-y-3 py-8 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-black/[0.06] dark:bg-white/10">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-black/[0.06] dark:bg-white/[0.08]">
             <Compass size={22} className="opacity-70" />
           </span>
           <div>
             <p className="font-semibold">No trip yet</p>
-            <p className="mt-0.5 text-sm opacity-65">Open Plan to create one or try a demo destination.</p>
+            <p className="mt-0.5 text-sm opacity-60">Open Plan to create one or try a demo destination.</p>
           </div>
           <button type="button" onClick={() => setTab("home")} className="btn-soft">
             Go to Plan
@@ -646,7 +769,7 @@ export default function Page() {
         <>
           <div className="flex items-center justify-between gap-2">
             <h2 id="result" className="scroll-mt-4 text-lg font-semibold">
-              {trip.dest}, <span className="font-normal opacity-75">{trip.mood.toLowerCase()}</span>
+              {trip.dest}, <span className="font-normal opacity-70">{trip.mood.toLowerCase()}</span>
             </h2>
             <button className="btn-soft flex items-center gap-1.5 !px-3.5 !py-1.5 text-xs" disabled={stops.length < 3} onClick={() => setStops(optimise(stops))}>
               <Route size={14} /> Optimise
@@ -658,7 +781,9 @@ export default function Page() {
                 key={i}
                 onClick={() => setDay(i + 1)}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                  d === i + 1 ? "bg-[#10262a] text-white dark:bg-[#f28c28] dark:text-[#1d1205]" : "bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15"
+                  d === i + 1
+                    ? "bg-[#10262a] text-white dark:bg-[#f28c28] dark:text-[#120b02]"
+                    : "bg-black/5 hover:bg-black/10 dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
                 }`}
               >
                 Day {i + 1}
@@ -680,7 +805,7 @@ export default function Page() {
                     <span className="pin h-7 w-7 shrink-0 text-xs">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{s.name}</p>
-                      <p className="text-xs opacity-65">{s.tag}</p>
+                      <p className="text-xs opacity-60">{s.tag}</p>
                     </div>
                     <button aria-label="Move up" className="icon" disabled={!i} onClick={() => move(i, -1)}>
                       <ArrowUp size={17} />
@@ -721,16 +846,16 @@ export default function Page() {
         <>
           <section className="glass space-y-2">
             <p className="text-3xl font-bold tracking-tight">{money(total)}</p>
-            <p className="text-sm opacity-75">
+            <p className="text-sm opacity-70">
               of {money(trip.budget * 100)} budget{trip.members.length > 0 && ` · avg ${money(Math.round(total / trip.members.length))} each`}
             </p>
-            <ul className="mt-3 divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            <ul className="mt-3 divide-y divide-black/[0.06] dark:divide-white/[0.07]">
               {trip.members.map(m => (
                 <li key={m} className="flex justify-between py-2 text-sm">
                   <span className="font-medium">{m}</span>
                   <span className="opacity-75">
                     share {money(trip.expenses.reduce((s, e) => s + (e.shares[m] || 0), 0))},{" "}
-                    <span className={bal.net[m] >= 0 ? "font-semibold text-emerald-700 dark:text-emerald-300" : "font-semibold text-amber-700 dark:text-amber-300"}>
+                    <span className={bal.net[m] >= 0 ? "font-semibold text-emerald-700 dark:text-emerald-400" : "font-semibold text-amber-700 dark:text-amber-400"}>
                       {bal.net[m] >= 0 ? "gets " : "owes "}
                       {money(Math.abs(bal.net[m]))}
                     </span>
@@ -761,7 +886,7 @@ export default function Page() {
                 </p>
               ))
             ) : (
-              <p className="text-sm opacity-70">Everyone is settled up.</p>
+              <p className="text-sm opacity-65">Everyone is settled up.</p>
             )}
           </section>
           <button
@@ -781,7 +906,7 @@ export default function Page() {
             <div key={e.id} className="glass-subtle ticket flex items-center justify-between !px-6 !py-3.5">
               <div>
                 <p className="font-medium">{e.title}</p>
-                <p className="text-xs opacity-65">
+                <p className="text-xs opacity-60">
                   {e.cat} · paid by {e.payer}
                 </p>
               </div>
@@ -798,38 +923,55 @@ export default function Page() {
 
       {/* Redesigned Settings Tab */}
       {tab === "settings" && (
-        <>
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-5"
+        >
           {/* Profile Card */}
           <section className="glass-subtle space-y-4">
             <div className="flex items-center gap-3.5">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#1b5a58] to-[#f28c28] text-lg font-bold text-white shadow-md">
-                {user ? user.trim().charAt(0).toUpperCase() : <User size={21} />}
-              </div>
+              <UserAvatar user={user} size="md" />
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-base font-semibold">{user || "Guest traveler"}</h2>
-                <p className="flex items-center gap-1.5 text-xs opacity-65">
-                  <span className={`inline-block h-1.5 w-1.5 rounded-full ${user ? "bg-emerald-400" : "bg-amber-400"}`} />
-                  {user ? "Signed in · saved on this device" : "Sign in to label your expenses"}
+                <div className="flex items-center gap-2">
+                  <h2 className="truncate text-base font-semibold">{user ? user.name : "Not signed in"}</h2>
+                  {user?.provider === "google" && (
+                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#f5a454]">
+                      Google
+                    </span>
+                  )}
+                </div>
+                <p className="flex items-center gap-1.5 truncate text-xs opacity-60">
+                  <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${user ? "bg-emerald-400" : "bg-amber-400"}`} />
+                  {user?.email ?? (user ? "Guest profile · saved on this device" : "Sign in with Google or continue as guest")}
                 </p>
               </div>
-              {user && (
-                <button type="button" onClick={() => setUser("")} className="btn-soft flex shrink-0 items-center gap-1.5 !px-3.5 !py-2 text-xs">
-                  <LogOut size={14} />
-                  Sign out
-                </button>
-              )}
+              {user && <SignOutButton onClick={handleSignOut} />}
             </div>
-            {!user && <GoogleSignIn onName={setUser} compact />}
+            {!user && (
+              <>
+                <GoogleSignIn onSignIn={handleSignIn} dark={dark} />
+                <button
+                  type="button"
+                  onClick={() => setShowSignIn(true)}
+                  className="flex w-full items-center justify-center gap-1 text-[11px] font-medium text-[#b35c0a] opacity-80 transition hover:opacity-100 dark:text-[#f5a454]"
+                >
+                  Open full sign-in screen
+                  <ArrowRight size={12} />
+                </button>
+              </>
+            )}
           </section>
 
           {/* Preferences Grouped List Card */}
-          <section className="glass-subtle !p-0 overflow-hidden">
+          <section className="glass-subtle overflow-hidden !p-0">
             <div className="border-b border-black/[0.06] px-5 py-3 dark:border-white/[0.07]">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] opacity-55">Preferences</h2>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] opacity-50">Preferences</h2>
             </div>
 
             <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
-              {/* Appearance toggle row */}
+              {/* Appearance toggle row with radial circular ripple */}
               <div className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="flex min-w-0 items-center gap-3.5">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#10262a]/[0.07] text-[#10262a] dark:bg-[#f28c28]/15 dark:text-[#f5a454]">
@@ -837,21 +979,21 @@ export default function Page() {
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">Appearance</p>
-                    <p className="truncate text-xs opacity-60">{dark ? "Dark mode active" : "Light mode active"}</p>
+                    <p className="truncate text-xs opacity-55">{dark ? "Obsidian dark mode" : "Light mode"}</p>
                   </div>
                 </div>
-                <ToggleSwitch checked={dark} onChange={setDark} label="Toggle dark mode" />
+                <ToggleSwitch checked={dark} onChange={(next, ev) => toggleTheme(next, ev)} label="Toggle dark mode" />
               </div>
 
               {/* Saved trip data row */}
               <div className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-600 dark:bg-red-500/15 dark:text-red-300">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-600 dark:bg-red-500/15 dark:text-red-400">
                     <Trash2 size={18} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">Saved trip data</p>
-                    <p className="truncate text-xs opacity-60">
+                    <p className="truncate text-xs opacity-55">
                       {trip ? `${trip.dest} · ${trip.days}d · ${trip.expenses.length} expenses` : "No trip saved right now"}
                     </p>
                   </div>
@@ -880,7 +1022,7 @@ export default function Page() {
               </div>
             </div>
           </section>
-        </>
+        </motion.div>
       )}
 
       {(tab === "home" || tab === "settings") && (
@@ -903,7 +1045,7 @@ export default function Page() {
       <AnimatePresence>
         {sheet && trip && (
           <motion.div
-            className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -920,7 +1062,7 @@ export default function Page() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 260, opacity: 0 }}
               transition={spring}
-              className="max-h-[90vh] w-full max-w-md space-y-3.5 overflow-y-auto rounded-t-3xl border border-black/10 bg-[#f8fafb] p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#0d2125] dark:text-[#eef6f3] sm:rounded-3xl"
+              className="max-h-[90vh] w-full max-w-md space-y-3.5 overflow-y-auto rounded-t-3xl border border-black/10 bg-[#f8fafb] p-5 text-[#10262a] shadow-2xl dark:border-white/[0.12] dark:bg-[#121215] dark:text-zinc-100 sm:rounded-3xl"
             >
               <h3 className="serif text-2xl leading-none">Add expense</h3>
               <input name="title" required aria-label="Title" placeholder="What was it for?" className="field-modern h-11" />
@@ -947,7 +1089,7 @@ export default function Page() {
                 />
               </div>
               <CustomSelect label="Split" options={SPLIT_MODES} value={mode} onChange={setMode} />
-              <div className="space-y-2 rounded-2xl border border-black/[0.07] bg-white/60 p-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
+              <div className="space-y-2 rounded-2xl border border-black/[0.07] bg-white/60 p-3 dark:border-white/[0.07] dark:bg-white/[0.03]">
                 {trip.members.map(m => {
                   const checked = who.includes(m);
                   return (
@@ -1009,6 +1151,16 @@ export default function Page() {
         onCancel={() => setPendingConfirm(null)}
         onConfirm={() => pendingConfirm?.onConfirm()}
       />
+
+      {/* Full-screen Animated Sign-In Page */}
+      <AnimatePresence>
+        {showSignIn && <SignInPage dark={dark} onSignIn={handleSignIn} onClose={() => setShowSignIn(false)} />}
+      </AnimatePresence>
+
+      {/* Arc-inspired Welcome Splash Screen after Sign-In */}
+      <AnimatePresence>
+        {splashUser && <WelcomeSplash user={splashUser} dark={dark} onDone={() => setSplashUser(null)} />}
+      </AnimatePresence>
 
       {/* Floating Bottom Dock */}
       <nav
