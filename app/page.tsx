@@ -1,18 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, MotionValue, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUp, Home, Map as MapIcon, Moon, Route, Sun, Trash2, Wallet, ListChecks } from "lucide-react";
+import { ArrowDown, ArrowUp, Home, Map as MapIcon, Moon, Route, Sun, Trash2, Wallet, ListChecks, Settings } from "lucide-react";
 import RouteMap from "@/components/Map";
 import { demo, Expense, generate, geocode, money, MOODS, optimise, settle, split, TAG_NAMES, Trip, uid, useStored } from "@/lib/logic";
 
 const spring = { type: "spring", stiffness: 350, damping: 30 } as const;
-const TABS = [["home", Home, "Plan"], ["days", ListChecks, "Itinerary"], ["map", MapIcon, "Map"], ["money", Wallet, "Expenses"]] as const;
+const TABS = [["home", Home, "Plan"], ["days", ListChecks, "Itinerary"], ["map", MapIcon, "Map"], ["money", Wallet, "Expenses"], ["settings", Settings, "Settings"]] as const;
 
 function DockItem({ x, Icon, label, active, onClick }: { x: MotionValue<number>; Icon: any; label: string; active: boolean; onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const d = useTransform(x, v => { const b = ref.current?.getBoundingClientRect(); return b ? v - b.x - b.width / 2 : 999; });
   const scale = useSpring(useTransform(d, [-100, 0, 100], [1, 1.3, 1]), spring);
-  return <motion.button ref={ref} style={{ scale, originY: 1 }} onClick={onClick} className="relative flex w-20 flex-col items-center py-2 text-xs">
+  return <motion.button ref={ref} style={{ scale, originY: 1 }} onClick={onClick} className="relative flex w-16 flex-col items-center py-2 text-xs">
     {active && <motion.span layoutId="pill" transition={spring} className="absolute inset-0 rounded-2xl bg-black/10 dark:bg-white/15" />}
     <Icon size={22} />{label}
   </motion.button>;
@@ -31,6 +31,11 @@ export default function Page() {
   const [who, setWho] = useState<string[]>([]);
   const [vals, setVals] = useState<Record<string, number>>({});
   const x = useMotionValue(Infinity);
+  const [user, setUser] = useStored("pathkind.user", "");
+  const [peek, setPeek] = useState(false);
+  const showTrip = () => { setPeek(true); setDay(1); setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth" }), 100); };
+  const [dates, setDates] = useState(["", ""]);
+  useEffect(() => { setDates([0, 1].map(n => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA"))); }, []);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
 
   async function run(job: () => Promise<void>) {
@@ -42,15 +47,16 @@ export default function Page() {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.currentTarget)) as Record<string, string>;
     const days = Math.round((Date.parse(f.end) - Date.parse(f.start)) / 864e5) + 1;
-    if (!(days >= 1 && days <= 7)) return setError("Choose an end date within 7 days of the start.");
+    if (!(days >= 1 && days <= 92)) return setError("Choose an end date within 3 months of the start.");
     if (!tags.length) return setError("Choose at least one interest.");
     if (trip && !confirm("Replace your saved trip and its expenses?")) return;
     const budget = +f.budget, size = +f.size;
     const perDay = f.mood === "Student Budget Trip" || budget / size / days < 1500 ? 3 : 4;
+    const pace = days > 14 ? 2 : perDay;
     run(async () => {
-      const stops = await generate(f.dest, days, f.mood, tags, perDay);
+      const stops = await generate(f.dest, days, f.mood, tags, pace);
       setTrip({ dest: f.dest, start: f.start, days, budget, size, mood: f.mood, stops, members: [], expenses: [] });
-      setDay(1); setTab("days");
+      showTrip();
     });
   }
   const up = (p: Partial<Trip>) => setTrip(t => t && { ...t, ...p });
@@ -79,21 +85,21 @@ export default function Page() {
 
     {tab === "home" && <>
       <section className="hero relative flex min-h-[78vh] flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-white">
-        {["Treks", "Water parks", "Markets"].map((t, i) => <motion.span key={t} initial={{ scale: 0.8, rotate: 0 }} animate={{ scale: 1, rotate: [-8, 7, -4][i] }} transition={spring} className={`tile t${i}`}>{t}</motion.span>)}
+        {["Plan together", "Split fairly"].map((t, i) => <motion.span key={t} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: i * 0.15 }} className={`bubble b${i}`}>{t}</motion.span>)}
         <svg aria-hidden viewBox="0 0 300 80" className="w-full"><path d="M10 65 C80 5 140 90 200 40 S270 20 290 15" fill="none" stroke="white" strokeWidth="3" strokeDasharray="7 7" /><circle cx="10" cy="65" r="7" fill="#c6e52f" /><circle cx="290" cy="15" r="7" fill="#c6e52f" /></svg>
-        <h2 className="text-5xl font-medium leading-[1.05] tracking-tight">Go further, together.</h2>
+        <h2 className="text-5xl font-semibold leading-[1.05] tracking-tight"><em className="serif font-normal">Wander</em> with friends, settle up <em className="serif font-normal">without fuss</em></h2>
         <p className="my-3 text-white/90">Plan the days, map the stops and split the bill.</p>
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn !text-[#10262a] !bg-[#c6e52f] !px-6 !py-3" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}>Plan a trip ↘</button>
-          <button className="rounded-full bg-white/20 px-5 py-3 font-semibold backdrop-blur-xl" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo()); setDay(1); setError(""); setTab("days"); }}>Load demo trip</button>
+          <button className="cta" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}><span>↗</span>Plan a trip</button>
+          <button className="rounded-full bg-white/20 px-5 py-3 font-semibold backdrop-blur-xl" onClick={() => { if (trip && !confirm("Replace your saved trip with the demo?")) return; setTrip(demo()); setError(""); showTrip(); }}>Load demo trip</button>
         </div>
       </section>
       <form id="plan" onSubmit={create} className="glass grid scroll-mt-4 grid-cols-2 gap-3 text-sm">
         <h3 className="serif col-span-2 text-xl">Design your own trip</h3>
         <label className="col-span-2">Destination<input name="dest" required className="field" placeholder="Jaipur" /></label>
-        <label>Start<input name="start" type="date" required className="field" /></label>
-        <label>End<input name="end" type="date" required className="field" /></label>
-        <label>Budget (₹)<input name="budget" type="number" min="1" required className="field" /></label>
+        <label>Start<input key={dates[0]} defaultValue={dates[0]} name="start" type="date" required className="field" /></label>
+        <label>End<input key={dates[1]} defaultValue={dates[1]} name="end" type="date" required className="field" /></label>
+        <label>Budget (₹)<input name="budget" type="number" min="1" defaultValue="10000" required className="field" /></label>
         <label>People<input name="size" type="number" min="1" defaultValue="4" required className="field" /></label>
         <label className="col-span-2">Occasion<select name="mood" className="field">{Object.keys(MOODS).map(m => <option key={m}>{m}</option>)}</select></label>
         <div className="col-span-2 flex flex-wrap gap-2">{TAG_NAMES.map(t => <button type="button" key={t} aria-pressed={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter(y => y !== t) : [...tags, t])} className={`rounded-full border px-3 py-1 ${tags.includes(t) ? "border-[#10262a] bg-[#10262a] text-white" : "border-slate-400"}`}>{t}</button>)}</div>
@@ -101,17 +107,17 @@ export default function Page() {
       </form>
     </>}
 
-    {tab !== "home" && !trip && <p className="glass">No trip yet. Open Plan to create one or load the demo.</p>}
+    {tab !== "home" && tab !== "settings" && !trip && <p className="glass">No trip yet. Open Plan to create one or load the demo.</p>}
 
-    {trip && (tab === "days" || tab === "map") && <>
-      <h2 className="font-semibold">{trip.dest}, {trip.mood.toLowerCase()}</h2>
-      <div className="flex gap-2 overflow-x-auto">{Array.from({ length: trip.days }, (_, i) => <button key={i} onClick={() => setDay(i + 1)} className={`rounded-full px-4 py-1 ${d === i + 1 ? "bg-[#10262a] text-white dark:bg-[#c6e52f] dark:text-black" : "bg-black/5 dark:bg-white/10"}`}>Day {i + 1}</button>)}</div>
+    {trip && (tab === "days" || tab === "map" || (tab === "home" && peek)) && <>
+      <h2 id="result" className="scroll-mt-4 font-semibold">{trip.dest}, {trip.mood.toLowerCase()}</h2>
+      <div className="flex gap-2 overflow-x-auto">{Array.from({ length: trip.days }, (_, i) => <button key={i} onClick={() => setDay(i + 1)} className={`rounded-full px-4 py-1 ${d === i + 1 ? "bg-[#10262a] text-white dark:bg-[#f28c28] dark:text-black" : "bg-black/5 dark:bg-white/10"}`}>Day {i + 1}</button>)}</div>
       <button className="btn flex items-center gap-2" disabled={stops.length < 3} onClick={() => setStops(optimise(stops))}><Route size={18} />Optimise route</button>
     </>}
 
-    {trip && tab === "map" && (stops.length ? <RouteMap stops={stops} /> : <p className="glass">Add a stop to see this day’s map.</p>)}
+    {trip && (tab === "map" || (tab === "home" && peek)) && (stops.length ? <RouteMap stops={stops} /> : <p className="glass">Add a stop to see this day’s map.</p>)}
 
-    {trip && tab === "days" && <>
+    {trip && (tab === "days" || (tab === "home" && peek)) && <>
       <LayoutGroup><ul className="space-y-2"><AnimatePresence initial={false}>{stops.map((s, i) =>
         <motion.li layout key={s.id} exit={{ opacity: 0, scale: 0.9 }} transition={spring} className="glass flex items-center gap-2">
           <span className="pin h-7 w-7 shrink-0">{i + 1}</span>
@@ -137,6 +143,19 @@ export default function Page() {
       <section className="glass"><h2 className="font-semibold">Who owes whom</h2>{bal.pays.length ? bal.pays.map(p => <p key={p.from + p.to} className="py-1">{p.from} pays {p.to} {money(p.amt)}</p>) : <p>Everyone is settled up.</p>}</section>
       <button className="btn w-full" disabled={!trip.members.length} onClick={() => { setWho(trip.members); setVals({}); setMode("equal"); setError(""); setSheet(true); }}>Add expense</button>
       {trip.expenses.map(e => <div key={e.id} className="glass flex items-center justify-between"><div><p>{e.title}</p><p className="text-xs opacity-70">{e.cat}, paid by {e.payer}</p></div><span className="flex items-center">{money(e.amount)}<button aria-label="Delete expense" className="icon" onClick={() => up({ expenses: trip.expenses.filter(y => y.id !== e.id) })}><Trash2 size={16} /></button></span></div>)}
+    </>}
+
+    {tab === "settings" && <>
+      <section className="glass space-y-3">
+        <h2 className="text-xl font-semibold">{user ? `Signed in as ${user}` : "Sign in"}</h2>
+        <p className="text-sm">This is a profile saved on this device only. It has no password and doesn’t sync.</p>
+        {user ? <button className="btn" onClick={() => setUser("")}>Sign out</button> : <form className="flex gap-2" onSubmit={ev => { ev.preventDefault(); setUser(String(new FormData(ev.currentTarget).get("n")).trim()); }}><input name="n" required aria-label="Your name" placeholder="Your name" className="field" /><button className="btn">Sign in</button></form>}
+      </section>
+      <section className="glass space-y-3">
+        <h2 className="text-xl font-semibold">Settings</h2>
+        <button className="btn w-full" onClick={() => setDark(!dark)}>{dark ? "Use light mode" : "Use dark mode"}</button>
+        <button className="btn w-full" disabled={!trip} onClick={() => { if (confirm("Delete the saved trip and expenses?")) { setTrip(null); setPeek(false); } }}>Delete saved trip</button>
+      </section>
     </>}
 
     <AnimatePresence>{sheet && trip && <motion.div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

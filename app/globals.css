@@ -1,14 +1,17 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap");
 @tailwind base; @tailwind components; @tailwind utilities;
-body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:#dce6e2;color:#10262a;min-height:100vh}
+body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:linear-gradient(#e6ebee,#cfdae2) fixed;color:#10262a;min-height:100vh}
 .dark body{background:#08171a;color:#eef6f3}
 @layer components{
 .glass{@apply rounded-3xl border border-white/60 bg-white/70 p-4 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-white/10}
 .field{@apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-base dark:border-white/15 dark:bg-slate-900}
-.btn{@apply rounded-full bg-[#10262a] px-4 py-2 font-semibold text-white active:scale-95 disabled:opacity-50 dark:bg-[#c6e52f] dark:text-black}
+.btn{@apply rounded-full bg-[#10262a] px-4 py-2 font-semibold text-white active:scale-95 disabled:opacity-50 dark:bg-[#f28c28] dark:text-black}
 .icon{@apply rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/10}}
 .pin{background:#e8590c;color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:700}
-.hero{background:linear-gradient(transparent 35%,rgba(5,25,30,.8)),url(/hero.jpg) center/cover,linear-gradient(165deg,#0b4f6c,#1ba5ad 55%,#14543f)}
-.tile{position:absolute;display:flex;align-items:flex-end;width:7.5rem;height:5.5rem;padding:.6rem;border-radius:1rem;border:3px solid #fff;font-size:.8rem;font-weight:700;box-shadow:0 12px 24px #0005}
-.t0{top:1.5rem;left:1rem;background:linear-gradient(#7ec8e3,#2f6b4f)}
-.t1{top:3.5rem;right:1rem;background:linear-gradient(#5fd0d6,#1565a8)}
-.t2{top:10rem;left:30%;background:linear-gradient(#f6c177,#c2562f)}
+.serif{font-family:"Instrument Serif",Georgia,serif}
+.hero{background:linear-gradient(transparent 30%,rgba(8,30,25,.75)),url(/hero.jpg) center/cover,radial-gradient(60% 14% at 70% 30%,#fff3c4 40%,transparent),radial-gradient(45% 10% at 35% 36%,#ffe9b0 40%,transparent),linear-gradient(175deg,#0c3b42,#2f8c8a 38%,#8a9a3c 62%,#c9742b)}
+.bubble{position:absolute;background:#fff;color:#10262a;border-radius:.9rem .9rem .2rem .9rem;padding:.45rem .9rem;font-weight:600;font-size:.85rem;box-shadow:0 10px 24px #0004}
+.b0{top:2rem;left:1.25rem}.b1{top:7rem;right:1.25rem}
+.cta{display:flex;align-items:center;gap:.7rem;background:#f28c28;color:#1d1205;border-radius:99px;padding:.35rem 1.3rem .35rem .35rem;font-weight:700}
+.cta span{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff}
+select.field{-webkit-appearance:menulist-button;min-height:2.75rem}

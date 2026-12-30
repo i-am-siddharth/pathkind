@@ -74,7 +74,9 @@ export const MOODS: Record<string, string[]> = {
   "Family Outing": ["Water Parks", "Sightseeing", "Local Food"], "Student Budget Trip": ["Sightseeing", "Local Food", "Trekking & Nature"] };
 
 export async function geocode(q: string) {
-  const r = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q))).json();
+  const res = await fetch("/api/places?q=" + encodeURIComponent(q));
+  if (!res.ok) throw new Error("The place search is busy. Wait a minute and try again.");
+  const r = await res.json();
   if (!r[0]) throw new Error(`Couldn’t find “${q}”. Try adding the city name.`);
   return { lat: +r[0].lat, lon: +r[0].lon };
 }
@@ -82,8 +84,8 @@ export async function geocode(q: string) {
 export async function generate(dest: string, days: number, mood: string, tags: string[], perDay: number) {
   const c = await geocode(dest);
   const order = [...new Set([...MOODS[mood].filter(t => tags.includes(t)), ...tags])];
-  const q = order.map(t => `nwr(around:20000,${c.lat},${c.lon})${TAGS[t]}[name];out center 15;`).join("");
-  const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: "[out:json][timeout:25];" + q }) });
+  const q = order.map(t => `nwr(around:20000,${c.lat},${c.lon})${TAGS[t]}[name];out center ${days > 14 ? 100 : 20};`).join("");
+  const res = await fetch("/api/places", { method: "POST", body: "[out:json][timeout:15];" + q });
   if (!res.ok) throw new Error("The places service is busy. Wait a minute and try again.");
   const els: any[] = (await res.json()).elements;
   const pools = order.map(tag => els.filter(e => {

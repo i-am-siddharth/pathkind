@@ -14,7 +14,8 @@ export default function RouteMap({ stops }: { stops: Stop[] }) {
       const L = (await import("leaflet")).default;
       if (dead || !el.current || !stops.length) return;
       map = L.map(el.current);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", referrerPolicy: "strict-origin-when-cross-origin" }).addTo(map);
+      tiles.once("tileerror", () => { tiles.setUrl("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"); map?.attributionControl.addAttribution("Tiles © Esri"); });
       const pts = stops.map(s => [s.lat, s.lon] as [number, number]);
       stops.forEach((s, i) => L.marker(pts[i], { icon: L.divIcon({ className: "pin", html: `${i + 1}`, iconSize: [28, 28] }) })
         .addTo(map!).bindPopup(document.createTextNode(s.name) as unknown as HTMLElement));
@@ -33,7 +34,7 @@ export default function RouteMap({ stops }: { stops: Stop[] }) {
       }
     })();
     return () => { dead = true; map?.remove(); };
-  }, [stops, google]);
+  }, [JSON.stringify(stops), google]);
   const c = (s: Stop) => `${s.lat},${s.lon}`;
   const mid = stops.slice(1, -1).map(c).join("|");
   return <div className="glass space-y-3">
