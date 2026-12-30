@@ -112,9 +112,12 @@ export default function Page() {
     {error && !sheet && <p role="alert" className="glass text-red-600 dark:text-red-300">{error}</p>}
 
     {tab === "home" && <>
-      <section className="hero rounded-3xl p-5 pt-20 text-white">
-        <h2 className="text-4xl font-semibold leading-tight"><em className="serif font-normal">Wander</em> with friends</h2>
-        <p>Plan your trip and split the bill.</p>
+      <section className="hero relative flex min-h-[78vh] flex-col justify-end overflow-hidden rounded-3xl p-5 text-white">
+        <span className="bubble b0">Plan together</span><span className="bubble b1">Split fairly</span>
+        <svg aria-hidden viewBox="0 0 300 80" className="w-full"><path d="M10 65 C80 5 140 90 200 40 S270 20 290 15" fill="none" stroke="white" strokeWidth="3" strokeDasharray="7 7" /><circle cx="10" cy="65" r="7" fill="#c6e52f" /><circle cx="290" cy="15" r="7" fill="#c6e52f" /></svg>
+        <h2 className="text-5xl font-semibold leading-[1.05] tracking-tight"><em className="serif font-normal">Wander</em> with friends, settle up <em className="serif font-normal">without fuss</em></h2>
+        <p className="my-3 text-white/90">Plan the days, map the stops and split the bill.</p>
+        <button className="cta self-start" onClick={() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" })}><span>↗</span>Plan a trip</button>
       </section>
       <section className="glass space-y-3">
         <h3 className="text-lg font-semibold">Try a demo trip</h3>
